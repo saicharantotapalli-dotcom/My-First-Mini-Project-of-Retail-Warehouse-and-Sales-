@@ -1,0 +1,182 @@
+📌 Overview
+
+This project presents a Power BI Dashboard for monitoring and analyzing Retail Warehouse operations.
+It provides insights into sales, returns, inventory, and logistics performance, helping managers make data-driven decisions.
+
+🎯 Objectives
+
+Track Revenue, Profit, and Return Rates across products and regions.
+
+Monitor Inventory health (near-expiry stock, shipment performance).
+
+Identify Top-performing categories & warehouses.
+
+Enable interactive analysis for executives and analysts.
+
+🗂️ Dataset
+
+The dataset used is Retail_warehouse_After cleaning.csv with the following key fields:
+
+sale_date → Date of sale
+
+expiry_date → Product expiry date
+
+warehouse_id, warehouse_city, warehouse_state → Warehouse details
+
+product_id, product_name, product_category → Product information
+
+unit_price, Qty, profit → Sales & financial metrics
+
+channel → Online / Offline sales
+
+shipment_days → Delivery time
+
+return_flag → Whether product was returned
+
+⚙️ Data Model
+
+A star schema model was created:
+
+Fact Table: Sales/Transactions
+
+Dimension Tables:
+
+Date Table
+
+Relationships:
+
+Retail[sale_date] → DateTable[Date]
+
+
+Step by Step_Data Cleaning (Power Query Editor)
+
+Goal: Ensure the data is ready for analysis.
+
+Steps:
+
+Go to Transform Data → Power Query Editor.
+
+Check column data types:
+
+sale_date → Date type
+
+expiry_date → Date type
+
+Qty, shipment_days → Whole Number
+
+Create a new column → Revenue
+
+Revenue = [unit_price] * [Qty]
+
+Create Profit Margin (%)
+
+Profit Margin = DIVIDE([profit], [Revenue], 0)
+
+
+Handle missing data:
+
+Filter out rows with Qty = 0 or unit_price = 0.
+
+Create a Date Table (important for time-based analysis)
+
+Go to Modeling → New Table and paste:
+
+DateTable = CALENDAR(MIN('Retail_warehouse_ Final'[sale_date]), MAX('Retail_warehouse_ Final'[sale_date]))
+
+
+Mark it as a Date Table under Modeling → Mark as Date Table.
+
+Step 3. Create Relationships
+
+Go to Model View:
+
+Link DateTable[Date] → Retail_warehouse_ Final[sale_date].
+
+Make sure relationships are Many-to-One and single direction for performance.
+
+Build Key Measures (DAX)
+
+Measures make your dashboard dynamic and professional.
+
+Measure Name	DAX Formula
+Total Revenue	Total Revenue = SUM('Retail_warehouse_ Final'[Revenue])
+Total Profit	Total Profit = SUM('Retail_warehouse_ Final'[profit])
+Total Quantity Sold	Total Qty = SUM('Retail_warehouse_ Final'[Qty])
+Return Rate %	Return Rate = DIVIDE(CALCULATE(COUNTROWS('Retail_warehouse_ Final'), 'Retail_warehouse_ Final'[return_flag] = "Yes"), COUNTROWS('Retail'), 0)
+Avg Shipment Days	Avg Shipment Days = AVERAGE('Retail_warehouse_ Final'[shipment_days])
+Profit Margin %	Profit Margin = DIVIDE([Total Profit], [Total Revenue], 0)
+Near Expiry Stock	Near Expiry = COUNTROWS(FILTER('Retail_warehouse_ Final', 'Retail_warehouse_ Final'[expiry_date] <= TODAY() + 30))
+
+
+📈 Dashboard Pages
+1. Executive Overview
+
+KPIs: Revenue, Profit, Return Rate, Avg Shipment Days
+
+Line Chart: Revenue trend over time
+
+Map: Revenue by State
+
+Donut: Revenue by Channel
+
+Bar: Top 5 Categories
+
+2. Product Performance & Returns
+
+KPIs: Top Selling & Highest Return Categories
+
+Bar Chart: Revenue & Profit by Product Category
+
+Funnel: Return Rate by Category
+
+Table: Product-level performance (Revenue, Qty, Profit, Returns)
+
+Clustered Bar: Top 10 Products by Returns
+
+3. Inventory & Logistics
+
+Gauge: Avg Shipment Days vs Target
+
+KPI: Near Expiry Stock (Qty)
+
+KPI: Near Expiry Products (Distinct Count)
+
+Bar Chart: Near Expiry by Category
+
+Matrix: Warehouse → Product → Qty Sold
+
+🎨 Design & Colors
+
+Theme: Minimalist, corporate style
+
+Colors:
+
+Revenue → Blue
+
+Profit → Green
+
+Returns → Red
+
+Expiry/Logistics → Orange
+
+Fonts: Segoe UI / Calibri
+
+Layout: 3-page navigation with buttons
+
+📌 Key Insights
+
+Top 3 states generate over 60% of total revenue.
+
+Returns are highest in Electronics — requires quality checks.
+
+Offline sales channels show slower shipment days.
+
+15% of stock expiring in <30 days → run clearance offers.
+
+🚀 How to Use
+
+Open Retail_warehouse_ Project.pbix in Power BI Desktop.
+
+Use slicers (Year, Category, Warehouse, Channel) for filtering.
+
+Drill down on visuals (e.g., Map → City level, Matrix → Product level).
